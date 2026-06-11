@@ -14,7 +14,7 @@ class GenerateOgImageCommand extends Command
     {
         $post = BlogPost::find($this->argument('post'));
 
-        dispatch(new CreateOgImageJob($post));
+        //dispatch(new CreateOgImageJob($post));
 
         $this->info($post->ogImageUrl());
     }
