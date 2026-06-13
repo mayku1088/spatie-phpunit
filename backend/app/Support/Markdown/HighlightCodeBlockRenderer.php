@@ -12,7 +12,7 @@ class HighlightCodeBlockRenderer extends FencedCodeRenderer
 {
     public function render(AbstractBlock $block, ElementRendererInterface $htmlRenderer, $inTightList = false)
     {
-        if (!$block instanceof FencedCode) {
+        if (! $block instanceof FencedCode) {
             throw new InvalidArgumentException('Block must be instance of ' . FencedCode::class);
         }
 
@@ -32,12 +32,7 @@ class HighlightCodeBlockRenderer extends FencedCodeRenderer
 
         $lines = explode(PHP_EOL, $content);
 
-        $regex = '/
-                \&lt\;         # start tag
-                hljs([\w\s]+)  # everything between the tags
-                &gt;           # end tag
-                /x
-        ';
+        $regex = '/\&lt\;hljs([\w\s]+)&gt;/';
 
         foreach ($lines as $index => $line) {
             $line = preg_replace_callback($regex, function ($matches) {

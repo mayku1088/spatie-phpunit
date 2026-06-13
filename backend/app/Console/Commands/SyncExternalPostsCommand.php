@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Actions\SyncExternalPost;
-use App\Actions\SyncExternalPostAction;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Spatie\Fork\Fork;
@@ -14,7 +13,7 @@ class SyncExternalPostsCommand extends Command
 
     protected $description = 'Sync external RSS feeds';
 
-    public function handle(SyncExternalPostAction $sync)
+    public function handle(SyncExternalPost $sync)
     {
         $feeds = config('services.external_feeds');
 
@@ -27,7 +26,7 @@ class SyncExternalPostsCommand extends Command
         $this->info('Done');
     }
 
-    private function syncAsync(array $feeds, SyncExternalPostAction $sync): void
+    private function syncAsync(array $feeds, SyncExternalPost $sync): void
     {
         Fork::new()
             ->before(child: fn () => DB::connection('mysql')->reconnect())
@@ -41,7 +40,7 @@ class SyncExternalPostsCommand extends Command
             }, $feeds));
     }
 
-    private function sync(array $feeds, SyncExternalPostAction $sync)
+    private function sync(array $feeds, SyncExternalPost $sync)
     {
         foreach ($feeds as $url) {
             $this->comment("\t- $url");

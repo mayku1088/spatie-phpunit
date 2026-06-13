@@ -10,18 +10,11 @@ use Ramsey\Uuid\Uuid;
 
 class RssRepositoryFake extends RssRepository
 {
-    private static array $feedUrls = [];
-
-    public static function setUp(): void
-    {
-        self::$feedUrls = [];
-
-        app()->instance(RssRepository::class, new self());
-    }
+    private static array $urls = [];
 
     public function fetch(string $url): Collection
     {
-        self::$feedUrls[] = $url;
+        self::$urls[] = $url;
 
         return collect([
             new RssEntry(
@@ -32,13 +25,15 @@ class RssRepositoryFake extends RssRepository
         ]);
     }
 
-    public static function expectFeedUrlsFetched(array $feedUrls): void
+    public function getUrls(): array
     {
-        expect(self::$feedUrls)->toBe($feedUrls);
+        return self::$urls;
     }
 
-    public static function expectFeedUrlsFetchedCount(int $expectedFetchCount): void
+    public static function setUp(): void
     {
-        expect(count(self::$feedUrls))->toBe($expectedFetchCount);
+        self::$urls = [];
+
+        app()->instance(RssRepository::class, new self());
     }
 }

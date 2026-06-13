@@ -2,11 +2,10 @@
 
 namespace App\Support\Rss;
 
-use Feed as BaseFeed;
 use FeedException;
 use SimpleXMLElement;
 
-class Feed extends BaseFeed
+class Feed extends \Feed
 {
     public static function fromAtom(SimpleXMLElement $xml)
     {

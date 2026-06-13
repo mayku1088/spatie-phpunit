@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Exceptions\BlogPostCouldNotBePublished;
+use App\Exceptions\AlreadyPublished;
 use App\Http\Controllers\BlogPostController;
 use App\Jobs\CreateOgImageJob;
 use App\Models\Enums\BlogPostStatus;
@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\Feed\Feedable;
@@ -39,7 +40,9 @@ class BlogPost extends Model implements Feedable
 
         self::saved(function (BlogPost $post) {
             if ($post->wasRecentlyCreated || $post->wasChanged('title')) {
-                //dispatch(new CreateOgImageJob($post));
+                dispatch(new CreateOgImageJob($post));
+
+                return;
             }
         });
     }
@@ -49,22 +52,10 @@ class BlogPost extends Model implements Feedable
         return $this->hasMany(BlogPostLike::class);
     }
 
-    public function isPublished(): bool
-    {
-        return $this->status->equals(BlogPostStatus::PUBLISHED());
-    }
-
-    public function scopeWherePublished(Builder $builder): void
-    {
-        $builder
-            ->where('status', BlogPostStatus::PUBLISHED())
-            ->where('date', '<=', now()->toDateTimeString());
-    }
-
     public function publish(): self
     {
-        if($this->status === BlogPostStatus::PUBLISHED()) {
-            throw BlogPostCouldNotBePublished::make();
+        if ($this->status->equals(BlogPostStatus::PUBLISHED())) {
+            throw AlreadyPublished::new();
         }
 
         $this->update([
@@ -72,6 +63,11 @@ class BlogPost extends Model implements Feedable
         ]);
 
         return $this;
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status->equals(BlogPostStatus::PUBLISHED());
     }
 
     public function isLikedBy(?string $likerUuid): bool
@@ -86,7 +82,7 @@ class BlogPost extends Model implements Feedable
             ->exists();
     }
 
-    public function addLikeBy(string $likerUuid): self
+    public function addLikeBy(string $likerUuid): void
     {
         BlogPostLike::create([
             'blog_post_id' => $this->id,
@@ -96,15 +92,13 @@ class BlogPost extends Model implements Feedable
         $this->likes += 1;
 
         $this->save();
-
-        return $this;
     }
 
     public function removeLikeBy(string $likerUuid): void
     {
         BlogPostLike::where([
-            'liker_uuid' => $likerUuid,
             'blog_post_id' => $this->id,
+            'liker_uuid' => $likerUuid,
         ])->delete();
 
         $this->likes -= 1;
@@ -128,9 +122,11 @@ class BlogPost extends Model implements Feedable
         return self::all();
     }
 
-    public function saveOgImage(string $file)
+    public function scopeWherePublished(Builder $builder): void
     {
-        Storage::disk('public')->put($this->ogImagePath(), $file);
+        $builder
+            ->where('status', BlogPostStatus::PUBLISHED())
+            ->whereDate('date', '<', now()->addDay());
     }
 
     public function ogImagePath(): string
@@ -141,5 +137,10 @@ class BlogPost extends Model implements Feedable
     public function ogImageUrl(): string
     {
         return Storage::disk('public')->url($this->ogImagePath());
+    }
+
+    public function saveOgImage(string $file)
+    {
+        Storage::disk('public')->put($this->ogImagePath(), $file);
     }
 }

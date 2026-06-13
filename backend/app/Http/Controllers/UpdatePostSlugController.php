@@ -2,20 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateBlogPostSlugRequest;
 use App\Models\BlogPost;
 use App\Models\Redirect;
-use Illuminate\Http\Request;
 
 class UpdatePostSlugController
 {
-    public function __invoke(BlogPost $post, Request $request)
+    public function __invoke(BlogPost $post, UpdateBlogPostSlugRequest $request)
     {
-        $newSlug = $request->validate([
-           'slug' => ['required', 'string'],
-        ])['slug'];
+        $validated = $request->validated();
 
-        Redirect::createForPost($post->slug, $newSlug);
+        $oldSlug = $post->slug;
 
-        $post->update(['slug' => $newSlug]);
+        $newSlug = $validated['slug'];
+
+        Redirect::createForPost($oldSlug, $newSlug);
+
+        $post->update($validated);
+
+        error("Slug updated");
+
+        return redirect()->action([BlogPostAdminController::class, 'edit'], $post->slug);
     }
 }

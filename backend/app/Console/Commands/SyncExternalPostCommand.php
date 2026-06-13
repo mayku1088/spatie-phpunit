@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Actions\SyncExternalPostAction;
+use App\Actions\SyncExternalPost;
 use Illuminate\Console\Command;
 
 class SyncExternalPostCommand extends Command
@@ -11,7 +11,7 @@ class SyncExternalPostCommand extends Command
 
     protected $description = 'Sync external RSS feed';
 
-    public function handle(SyncExternalPostAction $sync)
+    public function handle(SyncExternalPost $sync)
     {
         $url = $this->argument('url');
 

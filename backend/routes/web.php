@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\BlogPostAdminController;
+use App\Http\Controllers\BlogPostOgImageController;
 use App\Http\Controllers\ExternalPostAdminController;
 use App\Http\Controllers\ExternalPostSuggestionController;
+use App\Http\Controllers\JsonPostController;
 use App\Http\Controllers\RedirectAdminController;
 use App\Http\Controllers\UpdatePostSlugController;
 use App\Http\Controllers\BlogPostController;
@@ -26,7 +28,10 @@ use Illuminate\Support\Facades\Route;
 Route::feeds();
 
 Route::get('/', [BlogPostController::class, 'index']);
+Route::get('/blog/{post}.json', [JsonPostController::class, 'show']);
+Route::get('/blog.json', [JsonPostController::class, 'index']);
 Route::get('/blog/{post}', [BlogPostController::class, 'show']);
+Route::get('/blog/{post}/og', BlogPostOgImageController::class);
 
 Route::post('/suggest', ExternalPostSuggestionController::class);
 
@@ -53,7 +58,7 @@ Route::middleware(['auth:sanctum', 'verified', FormErrorMiddleware::class])
                 Route::post('/{post}/edit', [BlogPostAdminController::class, 'update']);
                 Route::post('/{post}/publish', [BlogPostAdminController::class, 'publish']);
                 Route::post('/{post}/delete', DeletePostController::class);
-                Route::post('/{post}/update-slug', UpdatePostSlugController::class);
+                Route::post('/{post}/slug', UpdatePostSlugController::class);
             });
         });
 

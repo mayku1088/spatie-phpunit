@@ -21,6 +21,6 @@
         "tailwindcss": "^2.0.1"
     },
     "dependencies": {
-        "puppeteer": "^10.2.0"
+        "puppeteer": "^10.1.0"
     }
 }
